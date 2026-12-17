@@ -28,9 +28,11 @@ test('all core frontend and backend files exist and reference valid relative pat
 
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   assert.ok(html.includes('id="auth-screen"'));
-  assert.ok(html.includes('href="styles.css"'));
-  assert.ok(html.includes('src="src/app.js"'));
+  assert.ok(html.includes('href="styles.css'));
+  assert.ok(html.includes('src="src/app.js'));
   assert.ok(html.includes('id="tab-test"'));
+  assert.ok(html.includes('@gmail.com'));
+  assert.ok(!html.includes('uinsgd'));
 });
 
 test('server.js serves static files, blocks private DB files, and handles auth API flow', async () => {
