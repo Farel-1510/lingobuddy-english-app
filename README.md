@@ -1,9 +1,9 @@
 # LingoBuddy — Belajar Percakapan Bahasa Inggris Dasar
 
-Aplikasi web belajar bahasa Inggris percakapan dasar bergaya **Duolingo**, dilengkapi fitur **Listening + Reading Coach** (penilaian pelafalan warna Hijau / Kuning / Merah), **Tes & Evaluasi**, **Database SQLite**, dan **Register/Login menggunakan akun Gmail (`@gmail.com`)**.
+Aplikasi web belajar bahasa Inggris percakapan dasar bergaya **Duolingo**, dilengkapi fitur **Listening + Reading Coach** (penilaian pelafalan warna Hijau / Kuning / Merah), **Tes & Evaluasi**, **Database SQLite**, dan **Register/Login menggunakan ID Pengguna** (misal `Fareldewa34`, `farel1510`).
 
 ## Fitur Utama
-- **Register & Login (`@gmail.com`)** tersimpan di SQLite (`node:sqlite`, `data/lingobuddy.db`).
+- **Register & Login (ID Pengguna)** tersimpan di SQLite (`node:sqlite`, `data/lingobuddy.db`), lengkap dengan tombol lihat/sembunyikan password.
 - **Peta Belajar (5 Unit, 15 Pelajaran)** dengan panduan materi, pola kalimat, XP, streak, dan nyawa.
 - **Studio Listening & Baca**: audio normal & lambat (Web Speech Synthesis), sorotan kata per kata, dan penilaian membaca otomatis:
   - 🟢 **Hijau**: Benar & jelas

@@ -16,7 +16,7 @@ import {
   resetProgress,
   saveTestAttemptToDb,
   getDefaultProgress,
-  isValidGmail
+  isValidUserId
 } from './utils/storage.js';
 
 let currentUser = null;
@@ -1781,7 +1781,7 @@ if ('speechSynthesis' in window) {
 }
 
 /* =========================================================
-   6. AUTH GATE (REGISTER & LOGIN @gmail.com)
+   6. AUTH GATE (REGISTER & LOGIN PAKAI ID PENGGUNA)
    ========================================================= */
 const elAuthScreen = document.getElementById('auth-screen');
 const elAppShell = document.getElementById('app');
@@ -1793,7 +1793,20 @@ const elTabBtnRegister = document.getElementById('tab-btn-register');
 const elFormLogin = document.getElementById('form-login');
 const elFormRegister = document.getElementById('form-register');
 const elUserBadgeName = document.getElementById('user-badge-name');
-const elUserBadgeEmail = document.getElementById('user-badge-email');
+const elUserBadgeId = document.getElementById('user-badge-id');
+
+document.querySelectorAll('.toggle-pw-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const input = document.getElementById(btn.dataset.togglePw);
+    if (!input) return;
+    const isHidden = input.type === 'password';
+    input.type = isHidden ? 'text' : 'password';
+    btn.classList.toggle('active', isHidden);
+    btn.setAttribute('aria-label', isHidden ? 'Sembunyikan password' : 'Tampilkan password');
+    btn.querySelector('.icon-eye')?.classList.toggle('hidden', isHidden);
+    btn.querySelector('.icon-eye-off')?.classList.toggle('hidden', !isHidden);
+  });
+});
 
 function showAuthError(msg) {
   if (!msg) {
@@ -1820,7 +1833,7 @@ function enterAuthenticatedApp(payload) {
   recentTests = payload.recentTests || [];
 
   elUserBadgeName.textContent = currentUser.name;
-  elUserBadgeEmail.textContent = currentUser.email;
+  elUserBadgeId.textContent = `ID: ${currentUser.userId}`;
 
   elAuthScreen.classList.add('hidden');
   elAppShell.classList.remove('hidden');
@@ -1843,11 +1856,11 @@ elTabBtnRegister.addEventListener('click', () => switchAuthTab('register'));
 elFormLogin.addEventListener('submit', async (e) => {
   e.preventDefault();
   showAuthError('');
-  const email = document.getElementById('login-email').value.trim();
+  const userId = document.getElementById('login-userid').value.trim();
   const password = document.getElementById('login-password').value;
 
-  if (!isValidGmail(email)) {
-    showAuthError('Hanya akun Gmail (@gmail.com) yang diperbolehkan untuk login.');
+  if (!isValidUserId(userId)) {
+    showAuthError('ID harus 3–24 karakter (huruf, angka, titik, _ atau -, tanpa spasi/@).');
     return;
   }
 
@@ -1855,7 +1868,7 @@ elFormLogin.addEventListener('submit', async (e) => {
   btn.disabled = true;
   btn.textContent = 'Memproses...';
   try {
-    const data = await apiLogin({ email, password });
+    const data = await apiLogin({ userId, password });
     playSound('correct');
     enterAuthenticatedApp(data);
   } catch (err) {
@@ -1870,7 +1883,7 @@ elFormRegister.addEventListener('submit', async (e) => {
   e.preventDefault();
   showAuthError('');
   const name = document.getElementById('reg-name').value.trim();
-  const email = document.getElementById('reg-email').value.trim();
+  const userId = document.getElementById('reg-userid').value.trim();
   const password = document.getElementById('reg-password').value;
   const confirmPw = document.getElementById('reg-password-confirm').value;
 
@@ -1878,8 +1891,8 @@ elFormRegister.addEventListener('submit', async (e) => {
     showAuthError('Nama lengkap minimal 2 karakter.');
     return;
   }
-  if (!isValidGmail(email)) {
-    showAuthError('Pendaftaran wajib menggunakan akun Gmail (@gmail.com).');
+  if (!isValidUserId(userId)) {
+    showAuthError('ID harus 3–24 karakter (huruf, angka, titik, _ atau -, tanpa spasi/@), misal Fareldewa34.');
     return;
   }
   if (password.length < 6) {
@@ -1895,7 +1908,7 @@ elFormRegister.addEventListener('submit', async (e) => {
   btn.disabled = true;
   btn.textContent = 'Mendaftarkan...';
   try {
-    const data = await apiRegister({ name, email, password });
+    const data = await apiRegister({ name, userId, password });
     playSound('complete');
     enterAuthenticatedApp(data);
   } catch (err) {
@@ -1920,7 +1933,7 @@ async function handleLogout() {
 
 document.getElementById('btn-logout')?.addEventListener('click', handleLogout);
 document.getElementById('btn-logout-mobile')?.addEventListener('click', () => {
-  if (confirm(`Keluar dari akun ${currentUser?.email || ''}?`)) {
+  if (confirm(`Keluar dari akun ${currentUser?.userId || ''}?`)) {
     handleLogout();
   }
 });

@@ -1748,4 +1748,43 @@ textarea {
   margin-top: 18px;
 }
 
+.password-field-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.password-field-wrap .text-input {
+  width: 100%;
+  min-width: 0;
+  padding-right: 46px;
+}
+
+.toggle-pw-btn {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 34px;
+  height: 34px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-muted);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.toggle-pw-btn:hover {
+  background: #edf2f7;
+  color: var(--text);
+}
+
+.toggle-pw-btn.active {
+  color: var(--blue-dark);
+}
+
+
 

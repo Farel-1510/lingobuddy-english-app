@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=2" />
+  <link rel="stylesheet" href="styles.css?v=3" />
 </head>
 <body>
   <!-- Auth Gate Screen (Register / Login before entering app) -->
@@ -22,7 +22,7 @@
         <div class="brand-owl" aria-hidden="true" style="margin: 0 auto 10px;">🦉</div>
         <h1>LingoBuddy</h1>
         <p>Belajar Percakapan Bahasa Inggris Dasar</p>
-        <span class="domain-pill">✉️ Masuk / Daftar dengan Akun Gmail (@gmail.com)</span>
+        <span class="domain-pill">🆔 Masuk / Daftar Menggunakan ID Pengguna</span>
       </div>
 
       <div id="auth-loading" class="auth-loading">Memeriksa sesi login...</div>
@@ -38,12 +38,24 @@
         <!-- Login Form -->
         <form id="form-login" class="auth-form">
           <label class="auth-field">
-            <span>Email Gmail</span>
-            <input type="email" id="login-email" class="text-input" placeholder="nama@gmail.com" required autocomplete="email" />
+            <span>ID Pengguna</span>
+            <input type="text" id="login-userid" class="text-input" placeholder="Contoh: Fareldewa34 atau farel1510" required minlength="3" maxlength="24" autocomplete="username" />
           </label>
           <label class="auth-field">
             <span>Password</span>
-            <input type="password" id="login-password" class="text-input" placeholder="Masukkan password" required autocomplete="current-password" />
+            <div class="password-field-wrap">
+              <input type="password" id="login-password" class="text-input" placeholder="Masukkan password" required autocomplete="current-password" />
+              <button type="button" class="toggle-pw-btn" data-toggle-pw="login-password" aria-label="Tampilkan password" title="Tampilkan / Sembunyikan password">
+                <svg class="icon-eye" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+                <svg class="icon-eye-off hidden" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/>
+                  <line x1="1" y1="1" x2="23" y2="23"/>
+                </svg>
+              </button>
+            </div>
           </label>
           <button type="submit" class="btn-primary" id="btn-login-submit" style="width: 100%; margin-top: 6px;">
             Masuk &amp; Mulai Belajar
@@ -54,19 +66,43 @@
         <form id="form-register" class="auth-form hidden">
           <label class="auth-field">
             <span>Nama Lengkap</span>
-            <input type="text" id="reg-name" class="text-input" placeholder="Contoh: Nadia Putri" required minlength="2" autocomplete="name" />
+            <input type="text" id="reg-name" class="text-input" placeholder="Contoh: Farel Dewa" required minlength="2" autocomplete="name" />
           </label>
           <label class="auth-field">
-            <span>Email Gmail (@gmail.com)</span>
-            <input type="email" id="reg-email" class="text-input" placeholder="nama@gmail.com" required autocomplete="email" />
+            <span>ID Pengguna (tanpa spasi)</span>
+            <input type="text" id="reg-userid" class="text-input" placeholder="Contoh: Fareldewa34 atau farel1510" required minlength="3" maxlength="24" autocomplete="username" />
           </label>
           <label class="auth-field">
             <span>Password (minimal 6 karakter)</span>
-            <input type="password" id="reg-password" class="text-input" placeholder="Minimal 6 karakter" required minlength="6" autocomplete="new-password" />
+            <div class="password-field-wrap">
+              <input type="password" id="reg-password" class="text-input" placeholder="Minimal 6 karakter" required minlength="6" autocomplete="new-password" />
+              <button type="button" class="toggle-pw-btn" data-toggle-pw="reg-password" aria-label="Tampilkan password" title="Tampilkan / Sembunyikan password">
+                <svg class="icon-eye" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+                <svg class="icon-eye-off hidden" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/>
+                  <line x1="1" y1="1" x2="23" y2="23"/>
+                </svg>
+              </button>
+            </div>
           </label>
           <label class="auth-field">
             <span>Konfirmasi Password</span>
-            <input type="password" id="reg-password-confirm" class="text-input" placeholder="Ulangi password" required minlength="6" autocomplete="new-password" />
+            <div class="password-field-wrap">
+              <input type="password" id="reg-password-confirm" class="text-input" placeholder="Ulangi password" required minlength="6" autocomplete="new-password" />
+              <button type="button" class="toggle-pw-btn" data-toggle-pw="reg-password-confirm" aria-label="Tampilkan password" title="Tampilkan / Sembunyikan password">
+                <svg class="icon-eye" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+                <svg class="icon-eye-off hidden" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/>
+                  <line x1="1" y1="1" x2="23" y2="23"/>
+                </svg>
+              </button>
+            </div>
           </label>
           <button type="submit" class="btn-blue" id="btn-register-submit" style="width: 100%; margin-top: 6px;">
             Daftar &amp; Masuk
@@ -111,7 +147,7 @@
           <div class="user-avatar">👤</div>
           <div class="user-meta">
             <strong id="user-badge-name">Pengguna</strong>
-            <small id="user-badge-email">@gmail.com</small>
+            <small id="user-badge-id">ID: -</small>
           </div>
         </div>
         <button id="btn-refill-hearts" class="btn-outline-sm" title="Isi ulang nyawa">
@@ -242,6 +278,6 @@
     </div>
   </div>
 
-  <script type="module" src="src/app.js?v=2"></script>
+  <script type="module" src="src/app.js?v=3"></script>
 </body>
 </html>

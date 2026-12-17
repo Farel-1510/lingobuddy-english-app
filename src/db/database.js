@@ -7,15 +7,13 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DEFAULT_DB_PATH = path.resolve(__dirname, '../../data/lingobuddy.db');
 
-export const ALLOWED_EMAIL_DOMAIN = '@gmail.com';
-
-export function normalizeEmail(email) {
-  return String(email || '').trim().toLowerCase();
+export function normalizeUserId(userId) {
+  return String(userId || '').trim().toLowerCase();
 }
 
-export function isValidGmail(email) {
-  const normalized = normalizeEmail(email);
-  return /^[a-z0-9._%+-]+@gmail\.com$/.test(normalized);
+export function isValidUserId(userId) {
+  const trimmed = String(userId || '').trim();
+  return /^[a-zA-Z0-9._-]{3,24}$/.test(trimmed);
 }
 
 function hashPassword(password) {
@@ -52,6 +50,7 @@ export function createDatabase(dbPath = process.env.DB_PATH || DEFAULT_DB_PATH) 
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       name TEXT NOT NULL,
       email TEXT NOT NULL UNIQUE,
+      username TEXT,
       password_hash TEXT NOT NULL,
       created_at TEXT NOT NULL
     );
@@ -89,6 +88,12 @@ export function createDatabase(dbPath = process.env.DB_PATH || DEFAULT_DB_PATH) 
       FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
     );
   `);
+
+  try {
+    db.exec('ALTER TABLE users ADD COLUMN username TEXT');
+  } catch {
+    // Column already exists on fresh or migrated DB
+  }
 
   function formatProgressRow(row) {
     if (!row) {
@@ -211,60 +216,66 @@ export function createDatabase(dbPath = process.env.DB_PATH || DEFAULT_DB_PATH) 
     return { token, expiresAt: expires.toISOString() };
   }
 
-  function registerUser({ name, email, password }) {
+  function registerUser({ name, userId, email, password }) {
     const cleanName = String(name || '').trim();
-    const cleanEmail = normalizeEmail(email);
+    const displayId = String(userId ?? email ?? '').trim();
+    const idKey = normalizeUserId(displayId);
     const rawPassword = String(password || '');
 
     if (cleanName.length < 2) {
       return { ok: false, status: 400, error: 'Nama lengkap minimal 2 karakter.' };
     }
-    if (!isValidGmail(cleanEmail)) {
-      return { ok: false, status: 400, error: `Hanya akun email ${ALLOWED_EMAIL_DOMAIN} yang diizinkan untuk mendaftar.` };
+    if (!isValidUserId(displayId)) {
+      return {
+        ok: false,
+        status: 400,
+        error: 'ID harus 3–24 karakter dan hanya boleh huruf, angka, titik (.), garis bawah (_), atau strip (-), tanpa spasi/@.'
+      };
     }
     if (rawPassword.length < 6) {
       return { ok: false, status: 400, error: 'Password minimal 6 karakter.' };
     }
 
-    const existing = db.prepare('SELECT id FROM users WHERE email = ?').get(cleanEmail);
+    const existing = db.prepare('SELECT id FROM users WHERE email = ?').get(idKey);
     if (existing) {
-      return { ok: false, status: 409, error: 'Email tersebut sudah terdaftar. Silakan langsung login.' };
+      return { ok: false, status: 409, error: 'ID tersebut sudah dipakai. Coba ID lain atau langsung masuk.' };
     }
 
     const now = new Date().toISOString();
     const passwordHash = hashPassword(rawPassword);
     const insertRes = db
-      .prepare('INSERT INTO users (name, email, password_hash, created_at) VALUES (?, ?, ?, ?)')
-      .run(cleanName, cleanEmail, passwordHash, now);
+      .prepare('INSERT INTO users (name, email, username, password_hash, created_at) VALUES (?, ?, ?, ?, ?)')
+      .run(cleanName, idKey, displayId, passwordHash, now);
 
-    const userId = Number(insertRes.lastInsertRowid);
-    const progress = resetProgressForUser(userId);
-    const session = createSession(userId);
+    const dbUserId = Number(insertRes.lastInsertRowid);
+    const progress = resetProgressForUser(dbUserId);
+    const session = createSession(dbUserId);
 
     return {
       ok: true,
       status: 201,
       token: session.token,
-      user: { id: userId, name: cleanName, email: cleanEmail },
+      user: { id: dbUserId, name: cleanName, userId: displayId },
       progress,
       recentTests: []
     };
   }
 
-  function loginUser({ email, password }) {
-    const cleanEmail = normalizeEmail(email);
+  function loginUser({ userId, email, password }) {
+    const rawId = String(userId ?? email ?? '').trim();
+    const idKey = normalizeUserId(rawId);
     const rawPassword = String(password || '');
 
-    if (!isValidGmail(cleanEmail)) {
-      return { ok: false, status: 400, error: `Login hanya diizinkan menggunakan akun ${ALLOWED_EMAIL_DOMAIN}.` };
+    if (!isValidUserId(rawId)) {
+      return { ok: false, status: 400, error: 'Masukkan ID yang valid (3–24 karakter, tanpa spasi/@).' };
     }
     if (!rawPassword) {
       return { ok: false, status: 400, error: 'Password wajib diisi.' };
     }
 
-    const user = db.prepare('SELECT id, name, email, password_hash FROM users WHERE email = ?').get(cleanEmail);
+    const user = db.prepare('SELECT id, name, email, username, password_hash FROM users WHERE email = ?').get(idKey);
     if (!user || !verifyPassword(rawPassword, user.password_hash)) {
-      return { ok: false, status: 401, error: 'Email atau password salah.' };
+      return { ok: false, status: 401, error: 'ID atau password salah.' };
     }
 
     const session = createSession(user.id);
@@ -275,7 +286,7 @@ export function createDatabase(dbPath = process.env.DB_PATH || DEFAULT_DB_PATH) 
       ok: true,
       status: 200,
       token: session.token,
-      user: { id: user.id, name: user.name, email: user.email },
+      user: { id: user.id, name: user.name, userId: user.username || user.email },
       progress,
       recentTests
     };
@@ -285,7 +296,7 @@ export function createDatabase(dbPath = process.env.DB_PATH || DEFAULT_DB_PATH) 
     if (!token) return null;
     const row = db
       .prepare(`
-        SELECT s.token, s.expires_at, u.id, u.name, u.email
+        SELECT s.token, s.expires_at, u.id, u.name, u.email, u.username
         FROM sessions s
         JOIN users u ON u.id = s.user_id
         WHERE s.token = ?
@@ -299,7 +310,7 @@ export function createDatabase(dbPath = process.env.DB_PATH || DEFAULT_DB_PATH) 
     }
 
     return {
-      user: { id: row.id, name: row.name, email: row.email },
+      user: { id: row.id, name: row.name, userId: row.username || row.email },
       progress: getProgressForUser(row.id),
       recentTests: getRecentTestsForUser(row.id)
     };

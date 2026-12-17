@@ -1,6 +1,6 @@
-export function isValidGmail(email) {
-  const normalized = String(email || '').trim().toLowerCase();
-  return /^[a-z0-9._%+-]+@gmail\.com$/.test(normalized);
+export function isValidUserId(userId) {
+  const trimmed = String(userId || '').trim();
+  return /^[a-zA-Z0-9._-]{3,24}$/.test(trimmed);
 }
 
 export function getDefaultProgress() {
@@ -40,17 +40,17 @@ export async function apiMe() {
   return requestJson('/api/auth/me', { method: 'GET' });
 }
 
-export async function apiRegister({ name, email, password }) {
+export async function apiRegister({ name, userId, password }) {
   return requestJson('/api/auth/register', {
     method: 'POST',
-    body: JSON.stringify({ name, email, password })
+    body: JSON.stringify({ name, userId, password })
   });
 }
 
-export async function apiLogin({ email, password }) {
+export async function apiLogin({ userId, password }) {
   return requestJson('/api/auth/login', {
     method: 'POST',
-    body: JSON.stringify({ email, password })
+    body: JSON.stringify({ userId, password })
   });
 }
 

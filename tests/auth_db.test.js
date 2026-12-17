@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { createDatabase, isValidGmail } from '../src/db/database.js';
+import { createDatabase, isValidUserId } from '../src/db/database.js';
 
 function makeTempDb() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lingobuddy-db-'));
@@ -18,42 +18,43 @@ function makeTempDb() {
   };
 }
 
-test('only @gmail.com emails are accepted', () => {
-  assert.equal(isValidGmail('nadia@gmail.com'), true);
-  assert.equal(isValidGmail('  Nadia.Putri+01@GMAIL.COM '), true);
-  assert.equal(isValidGmail('nadia@student.uinsgd.ac.id'), false);
-  assert.equal(isValidGmail('nadia@yahoo.com'), false);
-  assert.equal(isValidGmail('nadia@gmail.com.evil.com'), false);
-  assert.equal(isValidGmail('@gmail.com'), false);
+test('valid User IDs are accepted and emails/spaces/short IDs are rejected', () => {
+  assert.equal(isValidUserId('Fareldewa34'), true);
+  assert.equal(isValidUserId('farel1510'), true);
+  assert.equal(isValidUserId('nadia_01.id'), true);
+  assert.equal(isValidUserId('ab'), false); // too short
+  assert.equal(isValidUserId('farel 1510'), false); // contains space
+  assert.equal(isValidUserId('farel@gmail.com'), false); // contains @
+  assert.equal(isValidUserId(''), false);
 });
 
-test('register, login, session lookup, and progress persistence in SQLite', () => {
+test('register, login, session lookup, and progress persistence with User ID in SQLite', () => {
   const { db, cleanup } = makeTempDb();
   try {
-    // Reject non-gmail domain
+    // Reject invalid ID (email/space)
     const badReg = db.registerUser({
-      name: 'Budi',
-      email: 'budi@yahoo.com',
+      name: 'Farel',
+      userId: 'farel@gmail.com',
       password: 'password123'
     });
     assert.equal(badReg.ok, false);
     assert.equal(badReg.status, 400);
 
-    // Register valid @gmail.com account
+    // Register valid User ID preserving display case
     const reg = db.registerUser({
-      name: 'Nadia Putri',
-      email: 'Nadia@gmail.com',
+      name: 'Farel Dewa',
+      userId: 'Fareldewa34',
       password: 'secret123'
     });
     assert.equal(reg.ok, true);
     assert.equal(reg.status, 201);
-    assert.equal(reg.user.email, 'nadia@gmail.com');
+    assert.equal(reg.user.userId, 'Fareldewa34');
     assert.ok(reg.token);
 
-    // Duplicate registration blocked
+    // Case-insensitive duplicate ID blocked
     const dup = db.registerUser({
-      name: 'Nadia 2',
-      email: 'nadia@gmail.com',
+      name: 'Farel 2',
+      userId: 'fareldewa34',
       password: 'secret123'
     });
     assert.equal(dup.ok, false);
@@ -61,19 +62,20 @@ test('register, login, session lookup, and progress persistence in SQLite', () =
 
     // Wrong password rejected
     const badLogin = db.loginUser({
-      email: 'nadia@gmail.com',
+      userId: 'Fareldewa34',
       password: 'wrongpassword'
     });
     assert.equal(badLogin.ok, false);
     assert.equal(badLogin.status, 401);
 
-    // Valid login succeeds and loads user + progress
+    // Valid login succeeds even with different letter case
     const login = db.loginUser({
-      email: 'nadia@gmail.com',
+      userId: 'fareldewa34',
       password: 'secret123'
     });
     assert.equal(login.ok, true);
-    assert.equal(login.user.name, 'Nadia Putri');
+    assert.equal(login.user.name, 'Farel Dewa');
+    assert.equal(login.user.userId, 'Fareldewa34');
 
     // Save progress & verify persistence
     db.saveProgressForUser(login.user.id, {
@@ -92,6 +94,7 @@ test('register, login, session lookup, and progress persistence in SQLite', () =
 
     const sessionData = db.getSessionUser(login.token);
     assert.ok(sessionData);
+    assert.equal(sessionData.user.userId, 'Fareldewa34');
     assert.equal(sessionData.progress.xp, 120);
     assert.equal(sessionData.progress.streak, 3);
     assert.deepEqual(sessionData.progress.completedLessons, ['u1-l1', 'u1-l2']);
