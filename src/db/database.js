@@ -7,15 +7,15 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DEFAULT_DB_PATH = path.resolve(__dirname, '../../data/lingobuddy.db');
 
-export const ALLOWED_EMAIL_DOMAIN = '@student.uinsgd.ac.id';
+export const ALLOWED_EMAIL_DOMAIN = '@gmail.com';
 
 export function normalizeEmail(email) {
   return String(email || '').trim().toLowerCase();
 }
 
-export function isValidUinsgdEmail(email) {
+export function isValidGmail(email) {
   const normalized = normalizeEmail(email);
-  return /^[a-z0-9._%+-]+@student\.uinsgd\.ac\.id$/.test(normalized);
+  return /^[a-z0-9._%+-]+@gmail\.com$/.test(normalized);
 }
 
 function hashPassword(password) {
@@ -219,7 +219,7 @@ export function createDatabase(dbPath = process.env.DB_PATH || DEFAULT_DB_PATH) 
     if (cleanName.length < 2) {
       return { ok: false, status: 400, error: 'Nama lengkap minimal 2 karakter.' };
     }
-    if (!isValidUinsgdEmail(cleanEmail)) {
+    if (!isValidGmail(cleanEmail)) {
       return { ok: false, status: 400, error: `Hanya akun email ${ALLOWED_EMAIL_DOMAIN} yang diizinkan untuk mendaftar.` };
     }
     if (rawPassword.length < 6) {
@@ -255,7 +255,7 @@ export function createDatabase(dbPath = process.env.DB_PATH || DEFAULT_DB_PATH) 
     const cleanEmail = normalizeEmail(email);
     const rawPassword = String(password || '');
 
-    if (!isValidUinsgdEmail(cleanEmail)) {
+    if (!isValidGmail(cleanEmail)) {
       return { ok: false, status: 400, error: `Login hanya diizinkan menggunakan akun ${ALLOWED_EMAIL_DOMAIN}.` };
     }
     if (!rawPassword) {

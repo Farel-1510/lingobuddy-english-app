@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { createDatabase, isValidUinsgdEmail } from '../src/db/database.js';
+import { createDatabase, isValidGmail } from '../src/db/database.js';
 
 function makeTempDb() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lingobuddy-db-'));
@@ -18,42 +18,42 @@ function makeTempDb() {
   };
 }
 
-test('only @student.uinsgd.ac.id emails are accepted', () => {
-  assert.equal(isValidUinsgdEmail('nadia@student.uinsgd.ac.id'), true);
-  assert.equal(isValidUinsgdEmail('  1227050001@STUDENT.UINSGD.AC.ID '), true);
-  assert.equal(isValidUinsgdEmail('nadia@gmail.com'), false);
-  assert.equal(isValidUinsgdEmail('nadia@uinsgd.ac.id'), false);
-  assert.equal(isValidUinsgdEmail('nadia@student.uinsgd.ac.id.evil.com'), false);
-  assert.equal(isValidUinsgdEmail('@student.uinsgd.ac.id'), false);
+test('only @gmail.com emails are accepted', () => {
+  assert.equal(isValidGmail('nadia@gmail.com'), true);
+  assert.equal(isValidGmail('  Nadia.Putri+01@GMAIL.COM '), true);
+  assert.equal(isValidGmail('nadia@student.uinsgd.ac.id'), false);
+  assert.equal(isValidGmail('nadia@yahoo.com'), false);
+  assert.equal(isValidGmail('nadia@gmail.com.evil.com'), false);
+  assert.equal(isValidGmail('@gmail.com'), false);
 });
 
 test('register, login, session lookup, and progress persistence in SQLite', () => {
   const { db, cleanup } = makeTempDb();
   try {
-    // Reject non-uinsgd domain
+    // Reject non-gmail domain
     const badReg = db.registerUser({
       name: 'Budi',
-      email: 'budi@gmail.com',
+      email: 'budi@yahoo.com',
       password: 'password123'
     });
     assert.equal(badReg.ok, false);
     assert.equal(badReg.status, 400);
 
-    // Register valid @student.uinsgd.ac.id account
+    // Register valid @gmail.com account
     const reg = db.registerUser({
       name: 'Nadia Putri',
-      email: 'Nadia@student.uinsgd.ac.id',
+      email: 'Nadia@gmail.com',
       password: 'secret123'
     });
     assert.equal(reg.ok, true);
     assert.equal(reg.status, 201);
-    assert.equal(reg.user.email, 'nadia@student.uinsgd.ac.id');
+    assert.equal(reg.user.email, 'nadia@gmail.com');
     assert.ok(reg.token);
 
     // Duplicate registration blocked
     const dup = db.registerUser({
       name: 'Nadia 2',
-      email: 'nadia@student.uinsgd.ac.id',
+      email: 'nadia@gmail.com',
       password: 'secret123'
     });
     assert.equal(dup.ok, false);
@@ -61,7 +61,7 @@ test('register, login, session lookup, and progress persistence in SQLite', () =
 
     // Wrong password rejected
     const badLogin = db.loginUser({
-      email: 'nadia@student.uinsgd.ac.id',
+      email: 'nadia@gmail.com',
       password: 'wrongpassword'
     });
     assert.equal(badLogin.ok, false);
@@ -69,7 +69,7 @@ test('register, login, session lookup, and progress persistence in SQLite', () =
 
     // Valid login succeeds and loads user + progress
     const login = db.loginUser({
-      email: 'nadia@student.uinsgd.ac.id',
+      email: 'nadia@gmail.com',
       password: 'secret123'
     });
     assert.equal(login.ok, true);

@@ -1,6 +1,6 @@
-export function isValidUinsgdEmail(email) {
+export function isValidGmail(email) {
   const normalized = String(email || '').trim().toLowerCase();
-  return /^[a-z0-9._%+-]+@student\.uinsgd\.ac\.id$/.test(normalized);
+  return /^[a-z0-9._%+-]+@gmail\.com$/.test(normalized);
 }
 
 export function getDefaultProgress() {

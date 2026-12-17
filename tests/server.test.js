@@ -81,19 +81,19 @@ test('server.js serves static files, blocks private DB files, and handles auth A
     const resUnauth = await fetch(`${base}/api/auth/me`);
     assert.equal(resUnauth.status, 401);
 
-    // Non-uinsgd email rejected
+    // Non-gmail email rejected
     const resBadDomain = await fetch(`${base}/api/auth/register`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name: 'Test', email: 'test@gmail.com', password: 'password123' })
+      body: JSON.stringify({ name: 'Test', email: 'test@yahoo.com', password: 'password123' })
     });
     assert.equal(resBadDomain.status, 400);
 
-    // Register with @student.uinsgd.ac.id succeeds and sets cookie
+    // Register with @gmail.com succeeds and sets cookie
     const resReg = await fetch(`${base}/api/auth/register`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name: 'Nadia', email: 'nadia@student.uinsgd.ac.id', password: 'password123' })
+      body: JSON.stringify({ name: 'Nadia', email: 'nadia@gmail.com', password: 'password123' })
     });
     assert.equal(resReg.status, 201);
     const setCookie = resReg.headers.get('set-cookie') || '';
@@ -111,7 +111,7 @@ test('server.js serves static files, blocks private DB files, and handles auth A
     const resMe = await fetch(`${base}/api/auth/me`, { headers: { Cookie: cookieHeader } });
     assert.equal(resMe.status, 200);
     const meJson = await resMe.json();
-    assert.equal(meJson.user.email, 'nadia@student.uinsgd.ac.id');
+    assert.equal(meJson.user.email, 'nadia@gmail.com');
     assert.equal(meJson.progress.xp, 80);
   } finally {
     proc.kill();

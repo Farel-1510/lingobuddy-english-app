@@ -16,7 +16,7 @@ import {
   resetProgress,
   saveTestAttemptToDb,
   getDefaultProgress,
-  isValidUinsgdEmail
+  isValidGmail
 } from './utils/storage.js';
 
 let currentUser = null;
@@ -1781,7 +1781,7 @@ if ('speechSynthesis' in window) {
 }
 
 /* =========================================================
-   6. AUTH GATE (REGISTER & LOGIN @student.uinsgd.ac.id)
+   6. AUTH GATE (REGISTER & LOGIN @gmail.com)
    ========================================================= */
 const elAuthScreen = document.getElementById('auth-screen');
 const elAppShell = document.getElementById('app');
@@ -1846,8 +1846,8 @@ elFormLogin.addEventListener('submit', async (e) => {
   const email = document.getElementById('login-email').value.trim();
   const password = document.getElementById('login-password').value;
 
-  if (!isValidUinsgdEmail(email)) {
-    showAuthError('Hanya akun email @student.uinsgd.ac.id yang diperbolehkan untuk login.');
+  if (!isValidGmail(email)) {
+    showAuthError('Hanya akun Gmail (@gmail.com) yang diperbolehkan untuk login.');
     return;
   }
 
@@ -1878,8 +1878,8 @@ elFormRegister.addEventListener('submit', async (e) => {
     showAuthError('Nama lengkap minimal 2 karakter.');
     return;
   }
-  if (!isValidUinsgdEmail(email)) {
-    showAuthError('Pendaftaran wajib menggunakan email @student.uinsgd.ac.id.');
+  if (!isValidGmail(email)) {
+    showAuthError('Pendaftaran wajib menggunakan akun Gmail (@gmail.com).');
     return;
   }
   if (password.length < 6) {
