@@ -1,0 +1,13 @@
+{
+  "name": "lingobuddy-english-app",
+  "version": "1.0.0",
+  "description": "Duolingo-style basic English conversation learning web app with listening and color-coded pronunciation feedback",
+  "type": "module",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test tests/pronunciation.test.js tests/curriculum.test.js tests/auth_db.test.js tests/server.test.js"
+  }
+}

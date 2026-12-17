@@ -1,0 +1,17 @@
+{
+  "name": "LingoBuddy — Belajar Percakapan Inggris",
+  "short_name": "LingoBuddy",
+  "description": "Aplikasi belajar percakapan bahasa Inggris dasar ala Duolingo dengan fitur listening, reading coach, dan tes evaluasi.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f7f9fc",
+  "theme_color": "#58CC02",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

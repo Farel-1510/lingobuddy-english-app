@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#58CC02" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>LingoBuddy — Belajar Percakapan Bahasa Inggris</title>
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Auth Gate Screen (Register / Login before entering app) -->
+  <div id="auth-screen" class="auth-screen">
+    <div class="auth-card">
+      <div class="auth-header">
+        <div class="brand-owl" aria-hidden="true" style="margin: 0 auto 10px;">🦉</div>
+        <h1>LingoBuddy</h1>
+        <p>Belajar Percakapan Bahasa Inggris Dasar</p>
+        <span class="domain-pill">🎓 Khusus Akun @student.uinsgd.ac.id</span>
+      </div>
+
+      <div id="auth-loading" class="auth-loading">Memeriksa sesi login...</div>
+
+      <div id="auth-forms-wrap" class="hidden">
+        <div class="auth-tabs" role="tablist">
+          <button type="button" class="auth-tab-btn active" id="tab-btn-login">Masuk</button>
+          <button type="button" class="auth-tab-btn" id="tab-btn-register">Daftar Akun</button>
+        </div>
+
+        <div id="auth-error" class="auth-error hidden"></div>
+
+        <!-- Login Form -->
+        <form id="form-login" class="auth-form">
+          <label class="auth-field">
+            <span>Email Mahasiswa UIN SGD</span>
+            <input type="email" id="login-email" class="text-input" placeholder="nama@student.uinsgd.ac.id" required autocomplete="email" />
+          </label>
+          <label class="auth-field">
+            <span>Password</span>
+            <input type="password" id="login-password" class="text-input" placeholder="Masukkan password" required autocomplete="current-password" />
+          </label>
+          <button type="submit" class="btn-primary" id="btn-login-submit" style="width: 100%; margin-top: 6px;">
+            Masuk &amp; Mulai Belajar
+          </button>
+        </form>
+
+        <!-- Register Form -->
+        <form id="form-register" class="auth-form hidden">
+          <label class="auth-field">
+            <span>Nama Lengkap</span>
+            <input type="text" id="reg-name" class="text-input" placeholder="Contoh: Nadia Putri" required minlength="2" autocomplete="name" />
+          </label>
+          <label class="auth-field">
+            <span>Email (@student.uinsgd.ac.id)</span>
+            <input type="email" id="reg-email" class="text-input" placeholder="nim_atau_nama@student.uinsgd.ac.id" required autocomplete="email" />
+          </label>
+          <label class="auth-field">
+            <span>Password (minimal 6 karakter)</span>
+            <input type="password" id="reg-password" class="text-input" placeholder="Minimal 6 karakter" required minlength="6" autocomplete="new-password" />
+          </label>
+          <label class="auth-field">
+            <span>Konfirmasi Password</span>
+            <input type="password" id="reg-password-confirm" class="text-input" placeholder="Ulangi password" required minlength="6" autocomplete="new-password" />
+          </label>
+          <button type="submit" class="btn-blue" id="btn-register-submit" style="width: 100%; margin-top: 6px;">
+            Daftar &amp; Masuk
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div id="app" class="app-shell hidden">
+    <!-- Left Navigation Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-owl" aria-hidden="true">🦉</div>
+        <div>
+          <span class="brand-name">LingoBuddy</span>
+          <span class="brand-tag">English Basic</span>
+        </div>
+      </div>
+
+      <nav class="nav-list" aria-label="Navigasi Utama">
+        <button class="nav-btn active" data-tab="learn">
+          <span class="nav-icon">🏠</span>
+          <span class="nav-label">Peta Belajar</span>
+        </button>
+        <button class="nav-btn" data-tab="studio">
+          <span class="nav-icon">🎧</span>
+          <span class="nav-label">Listening &amp; Baca</span>
+        </button>
+        <button class="nav-btn" data-tab="phrasebook">
+          <span class="nav-icon">💬</span>
+          <span class="nav-label">Frasa Penting</span>
+        </button>
+        <button class="nav-btn" data-tab="test">
+          <span class="nav-icon">📝</span>
+          <span class="nav-label">Tes &amp; Evaluasi</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-card">
+          <div class="user-avatar">🎓</div>
+          <div class="user-meta">
+            <strong id="user-badge-name">Mahasiswa</strong>
+            <small id="user-badge-email">@student.uinsgd.ac.id</small>
+          </div>
+        </div>
+        <button id="btn-refill-hearts" class="btn-outline-sm" title="Isi ulang nyawa">
+          ❤️ Isi Ulang Nyawa
+        </button>
+        <button id="btn-reset-progress" class="btn-ghost-sm" title="Reset progress belajar">
+          ↺ Reset Progress
+        </button>
+        <button id="btn-logout" class="btn-ghost-sm" title="Keluar dari akun">
+          🚪 Keluar (Logout)
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-area">
+      <!-- Top Stats Header -->
+      <header class="topbar">
+        <div class="mobile-brand">
+          <span>🦉</span>
+          <strong>LingoBuddy</strong>
+        </div>
+        <div class="stats-pills">
+          <div class="stat-pill stat-streak" title="Hari berturut-turut belajar">
+            <span>🔥</span>
+            <span id="stat-streak">1</span>
+            <small>Hari</small>
+          </div>
+          <div class="stat-pill stat-xp" title="Total Poin Pengalaman">
+            <span>⚡</span>
+            <span id="stat-xp">0</span>
+            <small>XP</small>
+          </div>
+          <button type="button" id="stat-hearts-pill" class="stat-pill stat-hearts" title="Ketuk untuk isi ulang nyawa" style="cursor: pointer;">
+            <span>❤️</span>
+            <span id="stat-hearts">5</span>
+          </button>
+          <button type="button" id="btn-logout-mobile" class="stat-pill mobile-logout-btn" title="Keluar dari akun">
+            <span>🚪</span>
+          </button>
+        </div>
+      </header>
+
+      <div class="content-grid">
+        <!-- Active Tab View -->
+        <section id="tab-learn" class="tab-panel active"></section>
+        <section id="tab-studio" class="tab-panel"></section>
+        <section id="tab-phrasebook" class="tab-panel"></section>
+        <section id="tab-test" class="tab-panel"></section>
+
+        <!-- Right Info Rail -->
+        <aside class="right-rail">
+          <div class="rail-card">
+            <div class="rail-card-header">
+              <h3>🎯 Target Harian</h3>
+              <span id="daily-xp-text" class="badge-xp">0 / 50 XP</span>
+            </div>
+            <div class="progress-track">
+              <div id="daily-xp-bar" class="progress-fill" style="width: 0%"></div>
+            </div>
+            <p class="rail-note">Selesaikan pelajaran atau latihan baca untuk capai target harianmu!</p>
+          </div>
+
+          <div class="rail-card">
+            <h3>🎨 Kode Warna Cara Baca</h3>
+            <ul class="legend-list">
+              <li>
+                <span class="legend-dot dot-green"></span>
+                <div>
+                  <strong>Hijau — Benar</strong>
+                  <p>Pengucapan kata sudah tepat &amp; jelas.</p>
+                </div>
+              </li>
+              <li>
+                <span class="legend-dot dot-yellow"></span>
+                <div>
+                  <strong>Kuning — Hampir Benar</strong>
+                  <p>Bunyinya mirip, hanya kurang sedikit tepat.</p>
+                </div>
+              </li>
+              <li>
+                <span class="legend-dot dot-red"></span>
+                <div>
+                  <strong>Merah — Salah / Terlewat</strong>
+                  <p>Perlu diulang. Ketuk katanya untuk dengar audio!</p>
+                </div>
+              </li>
+            </ul>
+          </div>
+
+          <div class="rail-card tip-card">
+            <h3>💡 Tips Listening &amp; Speaking</h3>
+            <p>
+              Gunakan tombol <strong>🐢 Lambat</strong> untuk mendengar pelafalan tiap kata lebih jelas,
+              lalu tekan <strong>🎤 Mulai Baca</strong> dan ucapkan kalimatnya dengan suara lantang.
+            </p>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <!-- Fullscreen Lesson Player Modal -->
+  <div id="lesson-modal" class="lesson-modal hidden" role="dialog" aria-modal="true" aria-labelledby="lesson-title-label">
+    <div class="lesson-container">
+      <div class="lesson-header">
+        <button id="btn-exit-lesson" class="icon-close-btn" aria-label="Keluar pelajaran">✕</button>
+        <div class="lesson-progress-track">
+          <div id="lesson-progress-bar" class="lesson-progress-fill" style="width: 0%"></div>
+        </div>
+        <div class="lesson-hearts">
+          <span>❤️</span>
+          <span id="lesson-hearts-count">5</span>
+        </div>
+      </div>
+
+      <div id="lesson-title-label" class="sr-only">Latihan Percakapan</div>
+
+      <div id="lesson-body" class="lesson-body"></div>
+
+      <div id="lesson-footer" class="lesson-footer">
+        <div id="lesson-feedback" class="lesson-feedback hidden"></div>
+        <div class="lesson-actions">
+          <button id="btn-skip-exercise" class="btn-secondary">Lewati</button>
+          <button id="btn-check-exercise" class="btn-primary" disabled>Periksa</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>
